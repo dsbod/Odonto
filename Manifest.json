@@ -1,0 +1,15 @@
+{
+  "name": "Soligo Buozi Odonto",
+  "short_name": "BuoziOdonto",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#004a87",
+  "theme_color": "#004a87",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3467/3467735.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
