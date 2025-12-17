@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Soligo Buozi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root { --primary: #004a87; --secondary: #6c757d; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .no-print { max-width: 900px; margin: 20px auto; padding: 20px; }
+        .card { border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-radius: 15px; margin-bottom: 25px; }
+        .card-header { background: var(--primary); color: white; border-radius: 15px 15px 0 0 !important; font-weight: bold; }
+        .btn-generate { background: #28a745; color: white; font-weight: bold; padding: 15px; width: 100%; border-radius: 10px; border: none; transition: 0.3s; }
+        .btn-generate:hover { background: #218838; transform: translateY(-2px); }
+        #pdf-template { display: none; background: white; padding: 40px; font-size: 12pt; color: #000; }
+        .pdf-header { text-align: center; border-bottom: 2px solid var(--primary); margin-bottom: 20px; padding-bottom: 10px; }
+        .term-section { margin-top: 20px; text-align: justify; page-break-inside: avoid; }
+        h5 { color: var(--primary); text-transform: uppercase; font-size: 14pt; border-left: 4px solid var(--primary); padding-left: 10px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <div class="text-center mb-4">
+        <h2 style="color: var(--primary);">Soligo Buozi Odontologia</h2>
+        <p class="text-muted">Geração de Documentação Jurídica Integrada</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">1. Dados do Paciente</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6"><label>Nome Completo</label><input type="text" id="p_nome" class="form-control" required></div>
+                <div class="col-md-3"><label>RG</label><input type="text" id="p_rg" class="form-control"></div>
+                <div class="col-md-3"><label>CPF</label><input type="text" id="p_cpf" class="form-control"></div>
+                <div class="col-md-3"><label>Data Nasc.</label><input type="date" id="p_nasc" class="form-control"></div>
+                <div class="col-md-9"><label>Endereço Completo</label><input type="text" id="p_end" class="form-control"></div>
+                <div class="col-md-6"><label>Responsável Legal (se houver)</label><input type="text" id="p_resp" class="form-control"></div>
+                <div class="col-md-6"><label>CPF/RG Responsável</label><input type="text" id="p_resp_doc" class="form-control"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">2. Selecionar Termos Específicos</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="t_exo"> <label>Exodontia</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="t_endo"> <label>Endodontia (Canal)</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="t_implante"> <label>Implante Dentário</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="t_orto"> <label>Tratamento Ortodôntico</label></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="t_protese"> <label>Próteses (Geral)</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="t_cirurgia"> <label>Cirurgia Oral / Enxerto</label></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button onclick="gerarPDF()" class="btn-generate">GERAR PDF COMPLETO</button>
+</div>
+
+<div id="pdf-template">
+    <div class="pdf-header">
+        <h3 style="margin:0;">DANILO SOLIGO BUOZI</h3>
+        <p style="margin:0; font-size: 10pt;">
+            CRO-SP: 168604 | EPAO: 033912 | CNPJ: 59.166.143/0001-10<br>
+            Rua Quatro, 306-A, Centro, Santa Fé do Sul – SP | sbodontologiasfs@gmail.com
+        </p>
+    </div>
+
+    <div id="paciente-dados-bloco"></div>
+
+    <div id="termos-conteudo">
+        </div>
+
+    <div style="margin-top: 40px;">
+        <p>Santa Fé do Sul - SP, <span id="data_pdf"></span></p>
+        <br><br>
+        <table style="width: 100%;">
+            <tr>
+                <td style="width: 50%; border-top: 1px solid #000; text-align: center;">Assinatura do Paciente / Responsável</td>
+                <td style="width: 10%;"></td>
+                <td style="width: 40%; border-top: 1px solid #000; text-align: center;">Danilo Soligo Buozi<br>CRO-SP: 168604</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    function gerarPDF() {
+        const nome = document.getElementById('p_nome').value;
+        if(!nome) return alert("Nome do paciente é obrigatório!");
+
+        // Preencher Dados do Paciente no PDF
+        document.getElementById('data_pdf').innerText = new Date().toLocaleDateString('pt-BR');
+        document.getElementById('paciente-dados-bloco').innerHTML = `
+            <h5>DADOS DO PACIENTE</h5>
+            <p><b>Nome:</b> ${nome} &nbsp;&nbsp; <b>RG:</b> ${document.getElementById('p_rg').value} &nbsp;&nbsp; <b>CPF:</b> ${document.getElementById('p_cpf').value}<br>
+            <b>Endereço:</b> ${document.getElementById('p_end').value}<br>
+            <b>Responsável:</b> ${document.getElementById('p_resp').value} (${document.getElementById('p_resp_doc').value})</p>
+        `;
+
+        // Montagem dos Termos
+        let termos = `
+            <h5>4.1 Termo de Consentimento Livre e Esclarecido – Geral</h5>
+            <p>Declaro que fui devidamente informado(a), de forma clara e compreensível, sobre meu diagnóstico, riscos e benefícios. Estou ciente de que nenhum tratamento possui garantia absoluta de resultado.</p>
+            
+            <h5>4.2 Termo de Responsabilidade do Paciente</h5>
+            <p>Declaro que forneci informações verdadeiras sobre minha saúde e comprometo-me a seguir rigorosamente as orientações profissionais.</p>
+            
+            <h5>4.3 Contrato de Prestação de Serviços</h5>
+            <p>O paciente contrata os serviços descritos no plano de tratamento. Valores e formas de pagamento seguem o orçamento anexo. O profissional compromete-se a atuar conforme as normas éticas vigentes.</p>
+            
+            <h5>4.4 Termo de Ciência sobre Diagnóstico e Plano de Tratamento</h5>
+            <p>Confirmo que entendi o plano de tratamento proposto, prognóstico e alternativas terapêuticas apresentadas.</p>
+        `;
+
+        if(document.getElementById('t_exo').checked) termos += `<h5>Termo de Exodontia</h5><p>Ciente dos riscos de dor, edema, sangramento, infecção e parestesia decorrentes da extração dentária.</p>`;
+        if(document.getElementById('t_endo').checked) termos += `<h5>Termo de Canal (Endodontia)</h5><p>Ciente da necessidade de restauração definitiva posterior e possibilidade de retratamento.</p>`;
+        if(document.getElementById('t_implante').checked) termos += `<h5>Termo de Implante</h5><p>Ciente de que o sucesso depende de fatores biológicos e da osseointegração.</p>`;
+        if(document.getElementById('t_orto').checked) termos += `<h5>Termo de Ortodontia</h5><p>Ciente de que o resultado depende da colaboração no uso de acessórios e manutenção.</p>`;
+        if(document.getElementById('t_protese').checked) termos += `<h5>Termo de Prótese</h5><p>Ciente das limitações biomecânicas e necessidade de ajustes periódicos.</p>`;
+
+        document.getElementById('termos-conteudo').innerHTML = termos;
+
+        // Geração do PDF
+        const element = document.getElementById('pdf-template');
+        element.style.display = 'block';
+        
+        const opt = {
+            margin: 10,
+            filename: `${nome}.pdf`, // REGRA: Nome do Cliente como nome do arquivo
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            element.style.display = 'none';
+        });
+    }
+
+    // Registro do Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+    }
+</script>
+</body>
+</html>
